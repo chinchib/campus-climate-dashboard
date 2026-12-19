@@ -1,62 +1,94 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/historyRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:clipToPadding="false">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_margin="6dp"
-        android:text="Historique"
-        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_margin="6dp"
-        android:text="Dernière heure : température et irradiance"
-        android:textAppearance="?attr/textAppearanceLabelLarge" />
-
-    <com.github.mikephil.charting.charts.LineChart
-        android:id="@+id/chartLive"
-        android:layout_width="match_parent"
-        android:layout_height="320dp"
-        android:layout_margin="6dp" />
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="6dp"
-        android:gravity="center"
-        android:orientation="horizontal">
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="6dp"
+            android:text="Historique"
+            android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+
+        <!-- Live 1h chart -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="6dp"
+            android:text="Dernière heure : température et irradiance"
+            android:textAppearance="?attr/textAppearanceLabelLarge" />
+
+        <com.github.mikephil.charting.charts.LineChart
+            android:id="@+id/chartLive"
+            android:layout_width="match_parent"
+            android:layout_height="300dp"
+            android:layout_margin="6dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="6dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnZoomOut"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="Dézoomer"
+                android:text="−" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnZoomReset"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:contentDescription="Réinitialiser le zoom"
+                android:text="1 h" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnZoomIn"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="Zoomer"
+                android:text="+" />
+        </LinearLayout>
+
+        <!-- Daily chart -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginTop="24dp"
+            android:layout_marginEnd="6dp"
+            android:text="Courbe journalière d'irradiance (6h à 20h)"
+            android:textAppearance="?attr/textAppearanceLabelLarge" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnZoomOut"
+            android:id="@+id/btnDate"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="Dézoomer"
-            android:text="−" />
+            android:layout_margin="6dp"
+            android:contentDescription="Choisir la date"
+            android:text="Date" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnZoomReset"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp"
-            android:contentDescription="Réinitialiser le zoom"
-            android:text="1 h" />
+        <com.github.mikephil.charting.charts.LineChart
+            android:id="@+id/chartDaily"
+            android:layout_width="match_parent"
+            android:layout_height="300dp"
+            android:layout_margin="6dp" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnZoomIn"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:contentDescription="Zoomer"
-            android:text="+" />
     </LinearLayout>
-
-</LinearLayout>
+</ScrollView>
