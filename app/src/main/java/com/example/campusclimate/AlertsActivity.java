@@ -12,6 +12,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import com.google.android.material.appbar.MaterialToolbar;
 
 import com.example.campusclimate.ui.AlertAdapter;
 import com.example.campusclimate.ui.AlertLogViewModel;
@@ -28,6 +29,8 @@ public class AlertsActivity extends AppCompatActivity {
             v.setPadding(bars.left + 16, bars.top + 16, bars.right + 16, bars.bottom + 16);
             return insets;
         });
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        toolbar.setNavigationOnClickListener(v -> finish());
 
         RecyclerView recycler = findViewById(R.id.recyclerAlerts);
         TextView tvEmpty = findViewById(R.id.tvEmpty);

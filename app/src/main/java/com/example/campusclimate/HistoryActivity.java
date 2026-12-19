@@ -28,6 +28,7 @@ import com.google.android.material.datepicker.CompositeDateValidator;
 import com.google.android.material.datepicker.DateValidatorPointBackward;
 import com.google.android.material.datepicker.DateValidatorPointForward;
 import com.google.android.material.datepicker.MaterialDatePicker;
+import com.google.android.material.appbar.MaterialToolbar;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -59,6 +60,8 @@ public class HistoryActivity extends AppCompatActivity {
             v.setPadding(bars.left + 16, bars.top + 16, bars.right + 16, bars.bottom + 16);
             return insets;
         });
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        toolbar.setNavigationOnClickListener(v -> finish());
 
         chart = findViewById(R.id.chartLive);
         chartDaily = findViewById(R.id.chartDaily);
