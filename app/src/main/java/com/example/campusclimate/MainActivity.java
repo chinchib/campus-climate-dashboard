@@ -29,6 +29,8 @@ import com.example.campusclimate.ui.DashboardViewModel;
 import com.example.campusclimate.ui.Freshness;
 import com.example.campusclimate.ui.GaugeView;
 import com.example.campusclimate.ui.WindRoseView;
+import com.example.campusclimate.data.SettingsStore;
+import com.example.campusclimate.ui.UnitFormat;
 
 import android.content.Intent;
 
@@ -38,6 +40,7 @@ public class MainActivity extends AppCompatActivity {
 
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
     private TextView tvFreshness;
+    private SettingsStore settings;
     private TextView tvOffline;
     private long lastTs = 0; // seconds, 0 = nothing received yet
 
@@ -70,6 +73,7 @@ public class MainActivity extends AppCompatActivity {
         tvOffline = findViewById(R.id.tvOffline);
         GaugeView gaugeIrr = findViewById(R.id.gaugeIrr);
         WindRoseView windRose = findViewById(R.id.windRose);
+        settings = new SettingsStore(this);
 
         DashboardViewModel viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
 
@@ -86,16 +90,20 @@ public class MainActivity extends AppCompatActivity {
 
         findViewById(R.id.btnShareTop).setOnClickListener(v -> shareScreenshot());
 
+        findViewById(R.id.btnSettings).setOnClickListener(v ->
+                startActivity(new Intent(this, SettingsActivity.class)));
+
+
         viewModel.getLatest().observe(this, r -> {
             if (r == null) return;
             lastTs = r.getTs();
             gaugeIrr.setValue((float) r.getIrr());
             windRose.setDirection(r.getWindDir());
             Locale l = Locale.getDefault();
-            tvTemp.setText(String.format(l, "%.1f °C", r.getTemp()));
+            tvTemp.setText(UnitFormat.temp(r.getTemp(), settings.isFahrenheit(), l));
+            tvWindSpeed.setText(UnitFormat.speed(r.getWindSpeed(), settings.isKmh(), l));
             tvHum.setText(String.format(l, "%.0f %%", r.getHum()));
             tvIrr.setText(String.format(l, "%.0f W/m²", r.getIrr()));
-            tvWindSpeed.setText(String.format(l, "%.1f m/s", r.getWindSpeed()));
             tvWindDir.setText(String.format(l, "%d ° %s", r.getWindDir(), WindRoseView.cardinal(r.getWindDir())));
             tvPressure.setText(String.format(l, "%.1f hPa", r.getPressure()));
             updateFreshness();
