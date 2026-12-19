@@ -4,8 +4,8 @@ public enum Freshness {
     FRESH, STALE, OFFLINE;
 
     // TEST values (5 s / 15 s). Real values from the CDC: 30 and 120.
-    public static final long FRESH_MAX_S = 30;
-    public static final long STALE_MAX_S = 120;
+    public static final long FRESH_MAX_S = 5;
+    public static final long STALE_MAX_S = 15;
 
     public static Freshness fromAgeSeconds(long ageSeconds) {
         if (ageSeconds < FRESH_MAX_S) return FRESH;

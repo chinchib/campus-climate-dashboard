@@ -12,7 +12,7 @@
         android:orientation="vertical"
         android:padding="12dp">
 
-        <!-- Headaaaaaaa + freshness indicator -->
+        <!-- Header + freshness indicator -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -35,7 +35,7 @@
                 android:textColor="#2E7D32" />
         </LinearLayout>
 
-        <!-- Offline banner (hidden for now) -->
+        <!-- Offline banner -->
         <TextView
             android:id="@+id/tvOffline"
             android:layout_width="match_parent"
@@ -47,7 +47,29 @@
             android:textColor="#FFFFFF"
             android:visibility="gone" />
 
-        <!-- Row 1: temp + hum -->
+        <!-- Irradiance gauge -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="6dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Irradiance solaire"
+                    android:textAppearance="?attr/textAppearanceLabelLarge" />
+                <com.example.campusclimate.ui.GaugeView
+                    android:id="@+id/gaugeIrr"
+                    android:layout_width="match_parent"
+                    android:layout_height="200dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Row 1: temperature + humidity -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

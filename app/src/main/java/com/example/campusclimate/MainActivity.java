@@ -16,6 +16,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.campusclimate.ui.DashboardViewModel;
 import com.example.campusclimate.ui.Freshness;
+import com.example.campusclimate.ui.GaugeView;
 
 import java.util.Locale;
 
@@ -53,6 +54,7 @@ public class MainActivity extends AppCompatActivity {
         TextView tvPressure = findViewById(R.id.tvPressure);
         tvFreshness = findViewById(R.id.tvFreshness);
         tvOffline = findViewById(R.id.tvOffline);
+        GaugeView gaugeIrr = findViewById(R.id.gaugeIrr);
 
         DashboardViewModel viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
 
@@ -62,6 +64,7 @@ public class MainActivity extends AppCompatActivity {
         viewModel.getLatest().observe(this, r -> {
             if (r == null) return;
             lastTs = r.getTs();
+            gaugeIrr.setValue((float) r.getIrr());
             Locale l = Locale.getDefault();
             tvTemp.setText(String.format(l, "%.1f °C", r.getTemp()));
             tvHum.setText(String.format(l, "%.0f %%", r.getHum()));
@@ -91,15 +94,15 @@ public class MainActivity extends AppCompatActivity {
         Freshness f = Freshness.fromAgeSeconds(age);
         switch (f) {
             case FRESH:
-                tvFreshness.setText("● En direct");
+                tvFreshness.setText(R.string.status_live);
                 tvFreshness.setTextColor(Color.parseColor("#2E7D32"));
                 break;
             case STALE:
-                tvFreshness.setText("● Données anciennes");
+                tvFreshness.setText(R.string.status_stale);
                 tvFreshness.setTextColor(Color.parseColor("#EF6C00"));
                 break;
             default:
-                tvFreshness.setText("● Hors ligne");
+                tvFreshness.setText(R.string.status_offline);
                 tvFreshness.setTextColor(Color.parseColor("#C62828"));
                 break;
         }
