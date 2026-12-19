@@ -40,7 +40,7 @@ public class FakeRepository {
 
     private WeatherReading randomReading() {
         return new WeatherReading(
-                System.currentTimeMillis() / 1000,
+                System.currentTimeMillis() / 1000L,
                 15 + random.nextDouble() * 25,     // 15-40 °C
                 30 + random.nextDouble() * 60,     // 30-90 %
                 random.nextDouble() * 1200,        // 0-1200 W/m²
