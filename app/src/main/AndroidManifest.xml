@@ -21,6 +21,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".HistoryActivity" android:exported="false" />
+        <activity android:name=".AlertsActivity" android:exported="false" />
     </application>
 
 </manifest>

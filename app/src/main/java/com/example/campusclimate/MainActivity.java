@@ -68,6 +68,9 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnHistory).setOnClickListener(v ->
                 startActivity(new Intent(this, HistoryActivity.class)));
 
+        findViewById(R.id.btnAlerts).setOnClickListener(v ->
+                startActivity(new Intent(this, AlertsActivity.class)));
+
         viewModel.getLatest().observe(this, r -> {
             if (r == null) return;
             lastTs = r.getTs();
