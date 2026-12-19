@@ -14,6 +14,17 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.net.Uri;
+import android.view.ViewGroup;
+import android.widget.Toast;
+import androidx.core.app.ShareCompat;
+import androidx.core.content.FileProvider;
+import com.google.android.material.color.MaterialColors;
+import java.io.File;
+import java.io.FileOutputStream;
+
 import com.example.campusclimate.ui.DashboardViewModel;
 import com.example.campusclimate.ui.Freshness;
 import com.example.campusclimate.ui.GaugeView;
@@ -68,6 +79,13 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnHistory).setOnClickListener(v ->
                 startActivity(new Intent(this, HistoryActivity.class)));
 
+        findViewById(R.id.btnAlerts).setOnClickListener(v ->
+                startActivity(new Intent(this, AlertsActivity.class)));
+
+        findViewById(R.id.btnShare).setOnClickListener(v -> shareScreenshot());
+
+        findViewById(R.id.btnShareTop).setOnClickListener(v -> shareScreenshot());
+
         viewModel.getLatest().observe(this, r -> {
             if (r == null) return;
             lastTs = r.getTs();
@@ -82,6 +100,43 @@ public class MainActivity extends AppCompatActivity {
             tvPressure.setText(String.format(l, "%.1f hPa", r.getPressure()));
             updateFreshness();
         });
+    }
+    private void shareScreenshot() {
+        try {
+            // the whole scrollable content, not just what is visible on screen
+            View content = ((ViewGroup) findViewById(R.id.main)).getChildAt(0);
+            Bitmap bmp = Bitmap.createBitmap(content.getWidth(), content.getHeight(),
+                    Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bmp);
+            canvas.drawColor(MaterialColors.getColor(content,
+                    com.google.android.material.R.attr.colorSurface, Color.WHITE));
+            View shareIcon = findViewById(R.id.btnShareTop);
+            shareIcon.setVisibility(View.INVISIBLE);
+            try {
+                content.draw(canvas);
+            } finally {
+                shareIcon.setVisibility(View.VISIBLE);
+            }
+
+            File dir = new File(getCacheDir(), "shared");
+            if (!dir.exists() && !dir.mkdirs()) {
+                throw new java.io.IOException("Cannot create cache dir");
+            }
+            File file = new File(dir, "dashboard.png");
+            try (FileOutputStream out = new FileOutputStream(file)) {
+                bmp.compress(Bitmap.CompressFormat.PNG, 100, out);
+            }
+
+            Uri uri = FileProvider.getUriForFile(this,
+                    getPackageName() + ".fileprovider", file);
+            new ShareCompat.IntentBuilder(this)
+                    .setType("image/png")
+                    .setStream(uri)
+                    .setChooserTitle("Partager le tableau de bord")
+                    .startChooser();
+        } catch (Exception e) {
+            Toast.makeText(this, "Impossible de créer la capture", Toast.LENGTH_SHORT).show();
+        }
     }
 
     @Override

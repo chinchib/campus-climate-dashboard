@@ -26,7 +26,13 @@
                 android:layout_weight="1"
                 android:text="Campus Tanger"
                 android:textAppearance="?attr/textAppearanceHeadlineSmall" />
-
+            <ImageButton
+                android:id="@+id/btnShareTop"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Partager une capture du tableau de bord"
+                android:src="@drawable/ic_share" />
             <TextView
                 android:id="@+id/tvFreshness"
                 android:layout_width="wrap_content"
@@ -261,5 +267,19 @@
             android:layout_height="wrap_content"
             android:layout_margin="6dp"
             android:text="Historique" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAlerts"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="6dp"
+            android:text="Journal des alertes" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnShare"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="6dp"
+            android:text="Partager une capture" />
     </LinearLayout>
 </ScrollView>
