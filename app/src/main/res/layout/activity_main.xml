@@ -12,7 +12,7 @@
         android:orientation="vertical"
         android:padding="12dp">
 
-        <!-- Header + freshness indicator -->
+        <!-- Headaaaaaaa + freshness indicator -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -47,7 +47,7 @@
             android:textColor="#FFFFFF"
             android:visibility="gone" />
 
-        <!-- Row 1: temperature + humidity -->
+        <!-- Row 1: temp + hum -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
