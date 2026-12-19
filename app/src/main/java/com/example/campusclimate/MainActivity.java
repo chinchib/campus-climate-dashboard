@@ -19,6 +19,8 @@ import com.example.campusclimate.ui.Freshness;
 import com.example.campusclimate.ui.GaugeView;
 import com.example.campusclimate.ui.WindRoseView;
 
+import android.content.Intent;
+
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
@@ -62,6 +64,9 @@ public class MainActivity extends AppCompatActivity {
 
         // TEMPORARY: tap the freshness label to pause/resume the fake data
         tvFreshness.setOnClickListener(v -> viewModel.toggleSimulation());
+
+        findViewById(R.id.btnHistory).setOnClickListener(v ->
+                startActivity(new Intent(this, HistoryActivity.class)));
 
         viewModel.getLatest().observe(this, r -> {
             if (r == null) return;
