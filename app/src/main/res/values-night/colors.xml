@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="status_live">#81C784</color>
+    <color name="status_stale">#FFB74D</color>
+    <color name="status_offline">#EF9A9A</color>
+</resources>

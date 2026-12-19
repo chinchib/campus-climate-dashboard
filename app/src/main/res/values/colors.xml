@@ -2,4 +2,7 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="status_live">#2E7D32</color>
+    <color name="status_stale">#A85000</color>
+    <color name="status_offline">#C62828</color>
 </resources>

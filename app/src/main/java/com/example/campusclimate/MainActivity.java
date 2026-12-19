@@ -21,6 +21,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.core.content.ContextCompat;
 
 import com.example.campusclimate.data.SettingsStore;
 import com.example.campusclimate.model.WeatherReading;
@@ -76,6 +77,9 @@ public class MainActivity extends AppCompatActivity {
         gaugeIrr = findViewById(R.id.gaugeIrr);
         windRose = findViewById(R.id.windRose);
 
+        // the wind rose already announces the direction, avoid saying it twice
+        tvWindDir.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+
         DashboardViewModel viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
 
         // TEMPORARY (remove before the final demo): tap the freshness label to pause/resume the fake data
@@ -121,32 +125,65 @@ public class MainActivity extends AppCompatActivity {
 
     private void renderTexts(WeatherReading r) {
         Locale l = Locale.getDefault();
-        tvTemp.setText(UnitFormat.temp(r.getTemp(), settings.isFahrenheit(), l));
+        boolean fahrenheit = settings.isFahrenheit();
+        boolean kmh = settings.isKmh();
+
+        tvTemp.setText(UnitFormat.temp(r.getTemp(), fahrenheit, l));
         tvHum.setText(String.format(l, "%.0f %%", r.getHum()));
-        tvWindSpeed.setText(UnitFormat.speed(r.getWindSpeed(), settings.isKmh(), l));
+        tvWindSpeed.setText(UnitFormat.speed(r.getWindSpeed(), kmh, l));
         tvWindDir.setText(String.format(l, "%d ° %s", r.getWindDir(),
                 WindRoseView.cardinal(r.getWindDir())));
         tvPressure.setText(String.format(l, "%.1f hPa", r.getPressure()));
+
+        describe(tvTemp, String.format(l, "Température : %.1f %s",
+                fahrenheit ? r.getTemp() * 9.0 / 5.0 + 32 : r.getTemp(),
+                fahrenheit ? "degrés Fahrenheit" : "degrés Celsius"));
+        describe(tvHum, String.format(l, "Humidité : %.0f pour cent", r.getHum()));
+        describe(tvWindSpeed, String.format(l, "Vitesse du vent : %.1f %s",
+                kmh ? r.getWindSpeed() * 3.6 : r.getWindSpeed(),
+                kmh ? "kilomètres par heure" : "mètres par seconde"));
+        describe(tvPressure, String.format(l, "Pression atmosphérique : %.1f hectopascals",
+                r.getPressure()));
+    }
+
+    /** Makes the whole card one TalkBack item with a single spoken sentence. */
+    private void describe(TextView value, String spoken) {
+        View column = (View) value.getParent();   // inner LinearLayout
+        View card = (View) column.getParent();    // MaterialCardView
+        column.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        card.setFocusable(true);
+        card.setContentDescription(spoken);
     }
 
     private void updateFreshness() {
         if (lastTs == 0) return; // nothing received yet
         long age = System.currentTimeMillis() / 1000 - lastTs;
         Freshness f = Freshness.fromAgeSeconds(age);
+
+        int colorRes;
+        String label;
+        String spoken;
         switch (f) {
             case FRESH:
-                tvFreshness.setText("● En direct");
-                tvFreshness.setTextColor(Color.parseColor("#2E7D32"));
+                colorRes = R.color.status_live;
+                label = "● En direct";
+                spoken = "Statut des données : en direct";
                 break;
             case STALE:
-                tvFreshness.setText("● Données anciennes");
-                tvFreshness.setTextColor(Color.parseColor("#EF6C00"));
+                colorRes = R.color.status_stale;
+                label = "● Données anciennes";
+                spoken = "Statut des données : anciennes";
                 break;
             default:
-                tvFreshness.setText("● Hors ligne");
-                tvFreshness.setTextColor(Color.parseColor("#C62828"));
+                colorRes = R.color.status_offline;
+                label = "● Hors ligne";
+                spoken = "Statut des données : hors ligne";
                 break;
         }
+        tvFreshness.setText(label);
+        tvFreshness.setTextColor(ContextCompat.getColor(this, colorRes));
+        tvFreshness.setContentDescription(spoken); // otherwise TalkBack reads "black circle"
         tvOffline.setVisibility(f == Freshness.OFFLINE ? View.VISIBLE : View.GONE);
     }
 

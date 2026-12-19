@@ -76,7 +76,10 @@ public class HistoryActivity extends AppCompatActivity {
         HistoryViewModel viewModel = new ViewModelProvider(this).get(HistoryViewModel.class);
         viewModel.getWindow().observe(this, this::updateChart);
         viewModel.getDay().observe(this, this::updateDailyChart);
-        viewModel.getSelectedDate().observe(this, d -> btnDate.setText(d.format(DATE_FMT)));
+        viewModel.getSelectedDate().observe(this, d -> {
+            btnDate.setText(d.format(DATE_FMT));
+            btnDate.setContentDescription("Choisir la date, actuellement " + d.format(DATE_FMT));
+        });
 
         btnDate.setOnClickListener(v -> showDatePicker(viewModel));
     }
@@ -138,9 +141,9 @@ public class HistoryActivity extends AppCompatActivity {
         });
 
         YAxis left = chart.getAxisLeft();
-        left.setTextColor(COLOR_TEMP);
+        left.setTextColor(textColor);
         YAxis right = chart.getAxisRight();
-        right.setTextColor(COLOR_IRR);
+        right.setTextColor(textColor);
         right.setAxisMinimum(0f);
     }
 
@@ -203,7 +206,7 @@ public class HistoryActivity extends AppCompatActivity {
         });
 
         YAxis left = chartDaily.getAxisLeft();
-        left.setTextColor(COLOR_IRR);
+        left.setTextColor(textColor);
         left.setAxisMinimum(0f);
         left.setAxisMaximum(1200f);
         LimitLine alert = new LimitLine(1100f, "Seuil d'alerte");
