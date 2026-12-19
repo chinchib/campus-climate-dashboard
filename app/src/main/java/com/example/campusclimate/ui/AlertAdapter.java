@@ -1,6 +1,5 @@
 package com.example.campusclimate.ui;
 
-import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -8,6 +7,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.core.content.ContextCompat;
 
 import com.example.campusclimate.R;
 import com.example.campusclimate.model.AlertEntry;
@@ -44,7 +44,8 @@ public class AlertAdapter extends RecyclerView.Adapter<AlertAdapter.VH> {
         boolean isTemp = a.getType() == AlertEntry.Type.TEMPERATURE;
 
         h.tvTitle.setText(isTemp ? "Température élevée" : "Irradiance élevée");
-        h.tvIcon.setTextColor(Color.parseColor(isTemp ? "#EF6C00" : "#C62828"));
+        h.tvIcon.setTextColor(ContextCompat.getColor(h.itemView.getContext(),
+                isTemp ? R.color.status_stale : R.color.status_offline));
         h.tvDetail.setText(isTemp
                 ? String.format(l, "%.1f °C (seuil : %.0f °C)", a.getValue(), a.getThreshold())
                 : String.format(l, "%.0f W/m² (seuil : %.0f W/m²)", a.getValue(), a.getThreshold()));
