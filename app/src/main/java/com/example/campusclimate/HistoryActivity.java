@@ -8,7 +8,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewModelProvider;
 
+import com.example.campusclimate.model.WeatherReading;
+import com.example.campusclimate.ui.HistoryViewModel;
 import com.github.mikephil.charting.charts.LineChart;
 import com.github.mikephil.charting.components.XAxis;
 import com.github.mikephil.charting.components.YAxis;
@@ -17,15 +20,20 @@ import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.formatter.ValueFormatter;
 import com.google.android.material.color.MaterialColors;
+import com.github.mikephil.charting.utils.MPPointF;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 public class HistoryActivity extends AppCompatActivity {
 
     private static final int COLOR_TEMP = Color.parseColor("#EF6C00");
     private static final int COLOR_IRR = Color.parseColor("#1E88E5");
+    private LineChart chart;
+    private void zoomX(float factor) {
+        MPPointF c = chart.getViewPortHandler().getContentCenter();
+        chart.zoom(factor, 1f, c.x, c.y);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,12 +46,18 @@ public class HistoryActivity extends AppCompatActivity {
             return insets;
         });
 
-        LineChart chart = findViewById(R.id.chartLive);
-        setupChart(chart);
-        showFakeData(chart);
+        chart = findViewById(R.id.chartLive);
+        findViewById(R.id.btnZoomIn).setOnClickListener(v -> zoomX(1.5f));
+        findViewById(R.id.btnZoomOut).setOnClickListener(v -> zoomX(1f / 1.5f));
+        findViewById(R.id.btnZoomReset).setOnClickListener(v -> chart.fitScreen());
+        setupChart();
+        chart.setScaleYEnabled(false);
+
+        HistoryViewModel viewModel = new ViewModelProvider(this).get(HistoryViewModel.class);
+        viewModel.getWindow().observe(this, this::updateChart);
     }
 
-    private void setupChart(LineChart chart) {
+    private void setupChart() {
         int textColor = MaterialColors.getColor(chart,
                 com.google.android.material.R.attr.colorOnSurface, Color.BLACK);
 
@@ -56,6 +70,8 @@ public class HistoryActivity extends AppCompatActivity {
         XAxis x = chart.getXAxis();
         x.setPosition(XAxis.XAxisPosition.BOTTOM);
         x.setTextColor(textColor);
+        x.setAxisMinimum(-60f);   // fixed 1-hour window: the data slides inside it
+        x.setAxisMaximum(0f);
         x.setGranularity(10f);
         x.setValueFormatter(new ValueFormatter() {
             @Override
@@ -71,14 +87,19 @@ public class HistoryActivity extends AppCompatActivity {
         right.setAxisMinimum(0f);
     }
 
-    /** TEMPORARY: 60 fake points (1 per minute). Will be replaced by Room data. */
-    private void showFakeData(LineChart chart) {
-        Random random = new Random();
+    private void updateChart(List<WeatherReading> readings) {
+        if (readings == null || readings.isEmpty()) {
+            chart.clear();
+            return;
+        }
+        long nowS = System.currentTimeMillis() / 1000;
         List<Entry> temp = new ArrayList<>();
         List<Entry> irr = new ArrayList<>();
-        for (int i = -59; i <= 0; i++) {
-            temp.add(new Entry(i, (float) (22 + 3 * Math.sin(i / 10.0) + random.nextGaussian() * 0.3)));
-            irr.add(new Entry(i, (float) Math.max(0, 600 + 300 * Math.sin(i / 15.0) + random.nextGaussian() * 15)));
+        for (WeatherReading r : readings) {
+            float minutesAgo = (r.getTs() - nowS) / 60f; // negative = in the past
+            if (minutesAgo < -60f) continue;
+            temp.add(new Entry(minutesAgo, (float) r.getTemp()));
+            irr.add(new Entry(minutesAgo, (float) r.getIrr()));
         }
 
         LineDataSet tempSet = new LineDataSet(temp, "Température (°C)");
