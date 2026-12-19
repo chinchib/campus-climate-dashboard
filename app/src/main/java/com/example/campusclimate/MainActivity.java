@@ -1,6 +1,10 @@
 package com.example.campusclimate;
 
+import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
@@ -11,10 +15,24 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.campusclimate.ui.DashboardViewModel;
+import com.example.campusclimate.ui.Freshness;
 
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
+
+    private final Handler uiHandler = new Handler(Looper.getMainLooper());
+    private TextView tvFreshness;
+    private TextView tvOffline;
+    private long lastTs = 0; // seconds, 0 = nothing received yet
+
+    private final Runnable freshnessTick = new Runnable() {
+        @Override
+        public void run() {
+            updateFreshness();
+            uiHandler.postDelayed(this, 1000);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,10 +51,17 @@ public class MainActivity extends AppCompatActivity {
         TextView tvWindSpeed = findViewById(R.id.tvWindSpeed);
         TextView tvWindDir = findViewById(R.id.tvWindDir);
         TextView tvPressure = findViewById(R.id.tvPressure);
+        tvFreshness = findViewById(R.id.tvFreshness);
+        tvOffline = findViewById(R.id.tvOffline);
 
         DashboardViewModel viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
+
+        // TEMPORARY: tap the freshness label to pause/resume the fake data
+        tvFreshness.setOnClickListener(v -> viewModel.toggleSimulation());
+
         viewModel.getLatest().observe(this, r -> {
             if (r == null) return;
+            lastTs = r.getTs();
             Locale l = Locale.getDefault();
             tvTemp.setText(String.format(l, "%.1f °C", r.getTemp()));
             tvHum.setText(String.format(l, "%.0f %%", r.getHum()));
@@ -44,6 +69,40 @@ public class MainActivity extends AppCompatActivity {
             tvWindSpeed.setText(String.format(l, "%.1f m/s", r.getWindSpeed()));
             tvWindDir.setText(String.format(l, "%d °", r.getWindDir()));
             tvPressure.setText(String.format(l, "%.1f hPa", r.getPressure()));
+            updateFreshness();
         });
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        uiHandler.post(freshnessTick);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        uiHandler.removeCallbacks(freshnessTick);
+    }
+
+    private void updateFreshness() {
+        if (lastTs == 0) return; // nothing received yet
+        long age = System.currentTimeMillis() / 1000 - lastTs;
+        Freshness f = Freshness.fromAgeSeconds(age);
+        switch (f) {
+            case FRESH:
+                tvFreshness.setText("● En direct");
+                tvFreshness.setTextColor(Color.parseColor("#2E7D32"));
+                break;
+            case STALE:
+                tvFreshness.setText("● Données anciennes");
+                tvFreshness.setTextColor(Color.parseColor("#EF6C00"));
+                break;
+            default:
+                tvFreshness.setText("● Hors ligne");
+                tvFreshness.setTextColor(Color.parseColor("#C62828"));
+                break;
+        }
+        tvOffline.setVisibility(f == Freshness.OFFLINE ? View.VISIBLE : View.GONE);
     }
 }

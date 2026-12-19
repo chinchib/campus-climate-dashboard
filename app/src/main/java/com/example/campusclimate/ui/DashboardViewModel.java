@@ -16,6 +16,12 @@ public class DashboardViewModel extends ViewModel {
     public LiveData<WeatherReading> getLatest() {
         return repository.getLatest();
     }
+    private boolean running = true;
+
+    public void toggleSimulation() {
+        if (running) repository.stop(); else repository.start();
+        running = !running;
+    }
 
     @Override
     protected void onCleared() {

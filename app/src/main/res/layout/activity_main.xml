@@ -73,7 +73,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="-- °C"
-                        android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+                        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -97,7 +97,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="-- %"
-                        android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+                        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
@@ -128,7 +128,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="-- W/m²"
-                        android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+                        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -152,7 +152,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="-- m/s"
-                        android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+                        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
@@ -183,7 +183,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="-- °"
-                        android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+                        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -207,7 +207,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="-- hPa"
-                        android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+                        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
