@@ -42,6 +42,7 @@
                 android:textColor="@color/status_live">
                 android:gravity="center_vertical"
                 android:minHeight="48dp"
+
             </TextView>
 
         </LinearLayout>
