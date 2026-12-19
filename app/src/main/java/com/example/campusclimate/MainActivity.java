@@ -17,6 +17,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.campusclimate.ui.DashboardViewModel;
 import com.example.campusclimate.ui.Freshness;
 import com.example.campusclimate.ui.GaugeView;
+import com.example.campusclimate.ui.WindRoseView;
 
 import java.util.Locale;
 
@@ -55,6 +56,7 @@ public class MainActivity extends AppCompatActivity {
         tvFreshness = findViewById(R.id.tvFreshness);
         tvOffline = findViewById(R.id.tvOffline);
         GaugeView gaugeIrr = findViewById(R.id.gaugeIrr);
+        WindRoseView windRose = findViewById(R.id.windRose);
 
         DashboardViewModel viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
 
@@ -65,12 +67,13 @@ public class MainActivity extends AppCompatActivity {
             if (r == null) return;
             lastTs = r.getTs();
             gaugeIrr.setValue((float) r.getIrr());
+            windRose.setDirection(r.getWindDir());
             Locale l = Locale.getDefault();
             tvTemp.setText(String.format(l, "%.1f °C", r.getTemp()));
             tvHum.setText(String.format(l, "%.0f %%", r.getHum()));
             tvIrr.setText(String.format(l, "%.0f W/m²", r.getIrr()));
             tvWindSpeed.setText(String.format(l, "%.1f m/s", r.getWindSpeed()));
-            tvWindDir.setText(String.format(l, "%d °", r.getWindDir()));
+            tvWindDir.setText(String.format(l, "%d ° %s", r.getWindDir(), WindRoseView.cardinal(r.getWindDir())));
             tvPressure.setText(String.format(l, "%.1f hPa", r.getPressure()));
             updateFreshness();
         });
