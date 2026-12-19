@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -12,7 +11,7 @@
         android:orientation="vertical"
         android:padding="12dp">
 
-        <!-- Header + freshness indicator -->
+        <!-- Header: title, share icon, freshness -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -26,6 +25,7 @@
                 android:layout_weight="1"
                 android:text="Campus Tanger"
                 android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+
             <ImageButton
                 android:id="@+id/btnShareTop"
                 android:layout_width="48dp"
@@ -33,6 +33,7 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Partager une capture du tableau de bord"
                 android:src="@drawable/ic_share" />
+
             <TextView
                 android:id="@+id/tvFreshness"
                 android:layout_width="wrap_content"
@@ -52,6 +53,52 @@
             android:text="Hors ligne"
             android:textColor="#FFFFFF"
             android:visibility="gone" />
+
+        <!-- Navigation row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnHistory"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="4dp"
+                android:layout_weight="1"
+                android:maxLines="1"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="Historique"
+                android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAlerts"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="4dp"
+                android:layout_weight="1"
+                android:maxLines="1"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="Alertes"
+                android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSettings"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="4dp"
+                android:layout_weight="1"
+                android:maxLines="1"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="Paramètres"
+                android:textSize="12sp" />
+        </LinearLayout>
 
         <!-- Irradiance gauge -->
         <com.google.android.material.card.MaterialCardView
@@ -75,7 +122,7 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Wind rose -->
+        <!-- Wind rose + direction text -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -94,6 +141,13 @@
                     android:id="@+id/windRose"
                     android:layout_width="match_parent"
                     android:layout_height="200dp" />
+                <TextView
+                    android:id="@+id/tvWindDir"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:text="-- °"
+                    android:textAppearance="?attr/textAppearanceTitleMedium" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -152,7 +206,7 @@
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
-        <!-- Row 2: irradiance + wind speed -->
+        <!-- Row 2: wind speed + pressure -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -171,68 +225,13 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Irradiance"
-                        android:textAppearance="?attr/textAppearanceLabelLarge" />
-                    <TextView
-                        android:id="@+id/tvIrr"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="-- W/m²"
-                        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_margin="6dp"
-                android:layout_weight="1">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Vent"
+                        android:text="Vitesse du vent"
                         android:textAppearance="?attr/textAppearanceLabelLarge" />
                     <TextView
                         android:id="@+id/tvWindSpeed"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="-- m/s"
-                        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-        </LinearLayout>
-
-        <!-- Row 3: wind direction + pressure -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_margin="6dp"
-                android:layout_weight="1">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Direction du vent"
-                        android:textAppearance="?attr/textAppearanceLabelLarge" />
-                    <TextView
-                        android:id="@+id/tvWindDir"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="-- °"
                         android:textAppearance="?attr/textAppearanceHeadlineSmall" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -261,32 +260,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnHistory"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_margin="6dp"
-            android:text="Historique" />
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAlerts"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_margin="6dp"
-            android:text="Journal des alertes" />
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnShare"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_margin="6dp"
-            android:text="Partager une capture" />
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSettings"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_margin="6dp"
-            android:text="Paramètres" />
+
     </LinearLayout>
 </ScrollView>

@@ -1,47 +1,48 @@
 package com.example.campusclimate;
 
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ShareCompat;
+import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 
-import android.graphics.Bitmap;
-import android.graphics.Canvas;
-import android.net.Uri;
-import android.view.ViewGroup;
-import android.widget.Toast;
-import androidx.core.app.ShareCompat;
-import androidx.core.content.FileProvider;
-import com.google.android.material.color.MaterialColors;
-import java.io.File;
-import java.io.FileOutputStream;
-
+import com.example.campusclimate.data.SettingsStore;
+import com.example.campusclimate.model.WeatherReading;
 import com.example.campusclimate.ui.DashboardViewModel;
 import com.example.campusclimate.ui.Freshness;
 import com.example.campusclimate.ui.GaugeView;
-import com.example.campusclimate.ui.WindRoseView;
-import com.example.campusclimate.data.SettingsStore;
 import com.example.campusclimate.ui.UnitFormat;
+import com.example.campusclimate.ui.WindRoseView;
+import com.google.android.material.color.MaterialColors;
 
-import android.content.Intent;
-
+import java.io.File;
+import java.io.FileOutputStream;
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
-    private TextView tvFreshness;
+    private TextView tvFreshness, tvOffline, tvTemp, tvHum, tvWindSpeed, tvWindDir, tvPressure;
+    private GaugeView gaugeIrr;
+    private WindRoseView windRose;
     private SettingsStore settings;
-    private TextView tvOffline;
+    private WeatherReading lastReading;
     private long lastTs = 0; // seconds, 0 = nothing received yet
 
     private final Runnable freshnessTick = new Runnable() {
@@ -63,53 +64,94 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        TextView tvTemp = findViewById(R.id.tvTemp);
-        TextView tvHum = findViewById(R.id.tvHum);
-        TextView tvIrr = findViewById(R.id.tvIrr);
-        TextView tvWindSpeed = findViewById(R.id.tvWindSpeed);
-        TextView tvWindDir = findViewById(R.id.tvWindDir);
-        TextView tvPressure = findViewById(R.id.tvPressure);
+        settings = new SettingsStore(this);
+
+        tvTemp = findViewById(R.id.tvTemp);
+        tvHum = findViewById(R.id.tvHum);
+        tvWindSpeed = findViewById(R.id.tvWindSpeed);
+        tvWindDir = findViewById(R.id.tvWindDir);
+        tvPressure = findViewById(R.id.tvPressure);
         tvFreshness = findViewById(R.id.tvFreshness);
         tvOffline = findViewById(R.id.tvOffline);
-        GaugeView gaugeIrr = findViewById(R.id.gaugeIrr);
-        WindRoseView windRose = findViewById(R.id.windRose);
-        settings = new SettingsStore(this);
+        gaugeIrr = findViewById(R.id.gaugeIrr);
+        windRose = findViewById(R.id.windRose);
 
         DashboardViewModel viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
 
-        // TEMPORARY: tap the freshness label to pause/resume the fake data
+        // TEMPORARY (remove before the final demo): tap the freshness label to pause/resume the fake data
         tvFreshness.setOnClickListener(v -> viewModel.toggleSimulation());
 
         findViewById(R.id.btnHistory).setOnClickListener(v ->
                 startActivity(new Intent(this, HistoryActivity.class)));
-
         findViewById(R.id.btnAlerts).setOnClickListener(v ->
                 startActivity(new Intent(this, AlertsActivity.class)));
-
-        findViewById(R.id.btnShare).setOnClickListener(v -> shareScreenshot());
-
-        findViewById(R.id.btnShareTop).setOnClickListener(v -> shareScreenshot());
-
         findViewById(R.id.btnSettings).setOnClickListener(v ->
                 startActivity(new Intent(this, SettingsActivity.class)));
-
+        findViewById(R.id.btnShareTop).setOnClickListener(v -> shareScreenshot());
 
         viewModel.getLatest().observe(this, r -> {
             if (r == null) return;
+            lastReading = r;
             lastTs = r.getTs();
             gaugeIrr.setValue((float) r.getIrr());
             windRose.setDirection(r.getWindDir());
-            Locale l = Locale.getDefault();
-            tvTemp.setText(UnitFormat.temp(r.getTemp(), settings.isFahrenheit(), l));
-            tvWindSpeed.setText(UnitFormat.speed(r.getWindSpeed(), settings.isKmh(), l));
-            tvHum.setText(String.format(l, "%.0f %%", r.getHum()));
-            tvIrr.setText(String.format(l, "%.0f W/m²", r.getIrr()));
-            tvWindDir.setText(String.format(l, "%d ° %s", r.getWindDir(), WindRoseView.cardinal(r.getWindDir())));
-            tvPressure.setText(String.format(l, "%.1f hPa", r.getPressure()));
+            renderTexts(r);
             updateFreshness();
         });
     }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        uiHandler.post(freshnessTick);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // units may have changed in Settings
+        if (lastReading != null) renderTexts(lastReading);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        uiHandler.removeCallbacks(freshnessTick);
+    }
+
+    private void renderTexts(WeatherReading r) {
+        Locale l = Locale.getDefault();
+        tvTemp.setText(UnitFormat.temp(r.getTemp(), settings.isFahrenheit(), l));
+        tvHum.setText(String.format(l, "%.0f %%", r.getHum()));
+        tvWindSpeed.setText(UnitFormat.speed(r.getWindSpeed(), settings.isKmh(), l));
+        tvWindDir.setText(String.format(l, "%d ° %s", r.getWindDir(),
+                WindRoseView.cardinal(r.getWindDir())));
+        tvPressure.setText(String.format(l, "%.1f hPa", r.getPressure()));
+    }
+
+    private void updateFreshness() {
+        if (lastTs == 0) return; // nothing received yet
+        long age = System.currentTimeMillis() / 1000 - lastTs;
+        Freshness f = Freshness.fromAgeSeconds(age);
+        switch (f) {
+            case FRESH:
+                tvFreshness.setText("● En direct");
+                tvFreshness.setTextColor(Color.parseColor("#2E7D32"));
+                break;
+            case STALE:
+                tvFreshness.setText("● Données anciennes");
+                tvFreshness.setTextColor(Color.parseColor("#EF6C00"));
+                break;
+            default:
+                tvFreshness.setText("● Hors ligne");
+                tvFreshness.setTextColor(Color.parseColor("#C62828"));
+                break;
+        }
+        tvOffline.setVisibility(f == Freshness.OFFLINE ? View.VISIBLE : View.GONE);
+    }
+
     private void shareScreenshot() {
+        View shareIcon = findViewById(R.id.btnShareTop);
         try {
             // the whole scrollable content, not just what is visible on screen
             View content = ((ViewGroup) findViewById(R.id.main)).getChildAt(0);
@@ -118,8 +160,8 @@ public class MainActivity extends AppCompatActivity {
             Canvas canvas = new Canvas(bmp);
             canvas.drawColor(MaterialColors.getColor(content,
                     com.google.android.material.R.attr.colorSurface, Color.WHITE));
-            View shareIcon = findViewById(R.id.btnShareTop);
-            shareIcon.setVisibility(View.INVISIBLE);
+
+            shareIcon.setVisibility(View.INVISIBLE); // keep the icon out of the picture
             try {
                 content.draw(canvas);
             } finally {
@@ -145,38 +187,5 @@ public class MainActivity extends AppCompatActivity {
         } catch (Exception e) {
             Toast.makeText(this, "Impossible de créer la capture", Toast.LENGTH_SHORT).show();
         }
-    }
-
-    @Override
-    protected void onStart() {
-        super.onStart();
-        uiHandler.post(freshnessTick);
-    }
-
-    @Override
-    protected void onStop() {
-        super.onStop();
-        uiHandler.removeCallbacks(freshnessTick);
-    }
-
-    private void updateFreshness() {
-        if (lastTs == 0) return; // nothing received yet
-        long age = System.currentTimeMillis() / 1000 - lastTs;
-        Freshness f = Freshness.fromAgeSeconds(age);
-        switch (f) {
-            case FRESH:
-                tvFreshness.setText(R.string.status_live);
-                tvFreshness.setTextColor(Color.parseColor("#2E7D32"));
-                break;
-            case STALE:
-                tvFreshness.setText(R.string.status_stale);
-                tvFreshness.setTextColor(Color.parseColor("#EF6C00"));
-                break;
-            default:
-                tvFreshness.setText(R.string.status_offline);
-                tvFreshness.setTextColor(Color.parseColor("#C62828"));
-                break;
-        }
-        tvOffline.setVisibility(f == Freshness.OFFLINE ? View.VISIBLE : View.GONE);
     }
 }
