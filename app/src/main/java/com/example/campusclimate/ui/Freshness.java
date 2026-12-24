@@ -3,9 +3,8 @@ package com.example.campusclimate.ui;
 public enum Freshness {
     FRESH, STALE, OFFLINE;
 
-    // TEST values (5 s / 15 s). Real values from the CDC: 30 and 120.
-    public static final long FRESH_MAX_S = 5;
-    public static final long STALE_MAX_S = 15;
+    public static final long FRESH_MAX_S = 30;   // green under 30 s
+    public static final long STALE_MAX_S = 120;  // orange up to 2 min, then red
 
     public static Freshness fromAgeSeconds(long ageSeconds) {
         if (ageSeconds < FRESH_MAX_S) return FRESH;
