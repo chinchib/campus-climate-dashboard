@@ -35,6 +35,8 @@ import com.google.android.material.color.MaterialColors;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.util.Locale;
+import com.example.campusclimate.service.MqttService;
+
 
 public class MainActivity extends AppCompatActivity {
 
@@ -82,8 +84,8 @@ public class MainActivity extends AppCompatActivity {
 
         DashboardViewModel viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
 
-        // TEMPORARY (remove before the final demo): tap the freshness label to pause/resume the fake data
-        tvFreshness.setOnClickListener(v -> viewModel.toggleSimulation());
+        // Starts the foreground service that receives the real data (MQTT + Open-Meteo)
+        MqttService.start(this);
 
         findViewById(R.id.btnHistory).setOnClickListener(v ->
                 startActivity(new Intent(this, HistoryActivity.class)));
