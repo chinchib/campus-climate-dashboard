@@ -19,17 +19,26 @@ Built with Android Studio, MQTT, Wokwi and Python, the project combines weather 
 
 ## 🏗️ System Architecture
 
-```mermaid
-flowchart TD
-    A["🐍 Python Publisher"] -->|MQTT| C["☁️ HiveMQ Broker"]
-    B["🔌 Wokwi ESP32"] -->|MQTT| C
-    C -->|Station readings| D["📱 Android App"]
-    E["🌍 Open-Meteo API"] -->|HTTPS| D
-    D --> F["📊 Dashboard"]
-    D --> G["💾 SQLite History"]
+```text
+  Wokwi ESP32 ──┐
+                ├── MQTT ──► HiveMQ ──► Android Dashboard
+  Python ───────┘                            ▲
+                                             │ HTTPS
+                                        Open-Meteo
 ```
 
-The Python publisher and Wokwi simulation are alternative station sources. Run one at a time on the default MQTT topic.
+### How it works
+
+| Component | Role |
+|---|---|
+| 🔌 **Wokwi ESP32** | Simulates an IoT weather station |
+| 🐍 **Python** | Generates continuous simulated readings |
+| ☁️ **HiveMQ** | Routes MQTT messages to the Android app |
+| 🌍 **Open-Meteo** | Provides current weather estimates |
+| 📱 **Android** | Displays readings and stores history |
+
+> **Note**  
+> Wokwi and Python are alternative publishers. Run one at a time on the same MQTT topic.
 
 ## 🛠️ Tech Stack
 
