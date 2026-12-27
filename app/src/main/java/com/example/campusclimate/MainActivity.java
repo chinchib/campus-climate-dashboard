@@ -35,6 +35,8 @@ import com.google.android.material.color.MaterialColors;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.util.Locale;
+import com.example.campusclimate.service.MqttService;
+
 
 public class MainActivity extends AppCompatActivity {
 
@@ -82,8 +84,18 @@ public class MainActivity extends AppCompatActivity {
 
         DashboardViewModel viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
 
-        // TEMPORARY (remove before the final demo): tap the freshness label to pause/resume the fake data
-        tvFreshness.setOnClickListener(v -> viewModel.toggleSimulation());
+        // Starts the foreground service that receives the real data (MQTT + Open-Meteo)
+        MqttService.start(this);
+        com.example.campusclimate.data.WeatherRepository.get().isBrokerConnected().observe(this, connected -> {
+            if (lastTs == 0) {
+                tvFreshness.setText(Boolean.TRUE.equals(connected) ? "● En attente" : "● Hors ligne");
+                tvFreshness.setTextColor(ContextCompat.getColor(this, R.color.status_offline));
+                tvOffline.setVisibility(View.VISIBLE);
+                tvOffline.setText(Boolean.TRUE.equals(connected)
+                        ? "Broker connecté. En attente de données Wokwi."
+                        : "Connexion MQTT en cours ou indisponible.");
+            }
+        });
 
         findViewById(R.id.btnHistory).setOnClickListener(v ->
                 startActivity(new Intent(this, HistoryActivity.class)));
@@ -184,6 +196,7 @@ public class MainActivity extends AppCompatActivity {
         tvFreshness.setText(label);
         tvFreshness.setTextColor(ContextCompat.getColor(this, colorRes));
         tvFreshness.setContentDescription(spoken); // otherwise TalkBack reads "black circle"
+        tvOffline.setText("Aucune donnée récente de la station.");
         tvOffline.setVisibility(f == Freshness.OFFLINE ? View.VISIBLE : View.GONE);
     }
 
