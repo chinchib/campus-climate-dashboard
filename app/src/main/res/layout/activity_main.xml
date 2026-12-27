@@ -38,12 +38,10 @@
                 android:id="@+id/tvFreshness"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="● En direct"
-                android:textColor="@color/status_live">
+                android:text="● En attente"
+                android:textColor="@color/status_offline"
                 android:gravity="center_vertical"
-                android:minHeight="48dp"
-
-            </TextView>
+                android:minHeight="48dp" />
 
         </LinearLayout>
 

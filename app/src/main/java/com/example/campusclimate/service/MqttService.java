@@ -117,7 +117,24 @@ public class MqttService extends Service {
             Log.w(TAG, "Could not read broker URL from settings", e);
         }
         if (url == null || url.trim().isEmpty()) url = BuildConfig.BROKER_URL;
-        return url == null ? "" : url.trim();
+        if (url == null) return "";
+        url = url.trim();
+        if (url.isEmpty()) return "";
+        // Older saved settings may contain only a host or host:port.
+        if (!url.contains("://")) {
+            url = "tcp://" + url;
+            try {
+                java.net.URI uri = new java.net.URI(url);
+                if (uri.getHost() == null || uri.getUserInfo() != null
+                        || (uri.getPath() != null && !uri.getPath().isEmpty())
+                        || uri.getQuery() != null || uri.getFragment() != null) return "";
+                if (uri.getPort() == -1) url += ":1883";
+            } catch (java.net.URISyntaxException e) {
+                Log.w(TAG, "Invalid saved MQTT broker address", e);
+                return "";
+            }
+        }
+        return url;
     }
 
     private void connectMqtt() {
@@ -155,7 +172,9 @@ public class MqttService extends Service {
                     try {
                         String payload = new String(message.getPayload(), StandardCharsets.UTF_8);
                         Log.d(TAG, "Received: " + payload);
-                        repo.onStationPacket(ReadingParser.parse(payload));
+                        com.example.campusclimate.data.remote.StationPacket packet = ReadingParser.parse(payload);
+                        if (packet == null) Log.w(TAG, "Invalid station payload");
+                        else repo.onStationPacket(packet);
                     } catch (RuntimeException e) {
                         Log.w(TAG, "Bad packet ignored", e);
                     }
@@ -172,6 +191,7 @@ public class MqttService extends Service {
             options.setKeepAliveInterval(20);
 
             client = c;
+            Log.i(TAG, "Connecting to MQTT broker");
             c.connect(options);
         } catch (MqttException | RuntimeException e) {
             Log.w(TAG, "MQTT connect failed: " + url, e);
@@ -187,10 +207,19 @@ public class MqttService extends Service {
         if (c == null) return;
         try {
             c.subscribe(topic, 0);
+            Log.i(TAG, "Subscribed to MQTT topic: " + topic);
             repo.setBrokerConnected(true);
             updateNotification("Station connectée");
         } catch (MqttException | RuntimeException e) {
             Log.w(TAG, "Subscribe failed", e);
+            repo.setBrokerConnected(false);
+            if (running) {
+                try {
+                    scheduler.schedule(() -> {
+                        if (running && client == c && c.isConnected()) subscribe(topic);
+                    }, RETRY_DELAY_S, TimeUnit.SECONDS);
+                } catch (RejectedExecutionException ignored) { }
+            }
         }
     }
 

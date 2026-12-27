@@ -22,8 +22,8 @@ android {
         versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField "String", "BROKER_URL", "\"${localProps.getProperty('broker.url', '')}\""
-        buildConfigField "String", "MQTT_TOPIC", "\"${localProps.getProperty('mqtt.topic', '')}\""
+        buildConfigField "String", "BROKER_URL", "\"${localProps.getProperty('broker.url', 'tcp://broker.hivemq.com:1883')}\""
+        buildConfigField "String", "MQTT_TOPIC", "\"${localProps.getProperty('mqtt.topic', 'ensat/FYO/station')}\""
     }
 
     buildTypes {

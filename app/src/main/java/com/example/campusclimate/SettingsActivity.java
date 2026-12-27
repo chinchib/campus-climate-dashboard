@@ -73,7 +73,14 @@ public class SettingsActivity extends AppCompatActivity {
         Float irr = parsePositive(etIrr, tilIrr);
         if (temp == null || irr == null) return; // error already shown on the field
 
-        store.setBrokerUrl(etBroker.getText() == null ? "" : etBroker.getText().toString().trim());
+        String broker = etBroker.getText() == null ? "" : etBroker.getText().toString().trim();
+        if (!broker.isEmpty() && !broker.matches("(tcp|ssl|ws|wss)://[^/\\s]+.*")) {
+            etBroker.setError("URL MQTT invalide (ex. tcp://broker.hivemq.com:1883)");
+            return;
+        }
+        boolean brokerChanged = !broker.equals(store.getBrokerUrl());
+        store.setBrokerUrl(broker);
+        if (brokerChanged) com.example.campusclimate.service.MqttService.restart(this);
         store.setTempThreshold(temp);
         store.setIrrThreshold(irr);
         store.setFahrenheit(groupTemp.getCheckedButtonId() == R.id.btnF);
@@ -94,7 +101,7 @@ public class SettingsActivity extends AppCompatActivity {
         try {
             String s = et.getText() == null ? "" : et.getText().toString().trim().replace(',', '.');
             float v = Float.parseFloat(s);
-            if (v <= 0) throw new NumberFormatException();
+            if (!Float.isFinite(v) || v <= 0) throw new NumberFormatException();
             til.setError(null);
             return v;
         } catch (NumberFormatException e) {
