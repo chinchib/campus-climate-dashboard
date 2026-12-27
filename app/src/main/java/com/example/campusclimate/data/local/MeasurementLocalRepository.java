@@ -5,8 +5,6 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 
-import androidx.room.Room;
-
 import com.example.campusclimate.model.WeatherReading;
 
 import java.util.List;
@@ -23,20 +21,20 @@ public class MeasurementLocalRepository {
     private final Handler mainHandler =
             new Handler(Looper.getMainLooper());
 
-    // Constructor
+    // Production constructor
     public MeasurementLocalRepository(Context context) {
+        this(AppDatabase.getInstance(context));
+    }
 
-        AppDatabase database =
-                AppDatabase.getInstance(context);
-
+    // Constructor used for database testing
+    public MeasurementLocalRepository(AppDatabase database) {
         measurementDao = database.measurementDao();
-
-        // Delete old measurements at startup
         deleteOlderThan30Days();
     }
 
-    // Save one weather measurement
     public void saveMeasurement(WeatherReading reading) {
+
+        if (reading == null) return;
 
         executor.execute(() -> {
 
@@ -52,8 +50,6 @@ public class MeasurementLocalRepository {
             entity.windDir = reading.getWindDir();
             entity.pressure = reading.getPressure();
 
-            // Temporary values until the shared model
-            // includes UV and source fields
             entity.uv = 0.0;
             entity.source = "SIMULATED";
 
@@ -61,13 +57,10 @@ public class MeasurementLocalRepository {
         });
     }
 
-    // Callback for returning database results
     public interface MeasurementCallback {
         void onResult(List<MeasurementEntity> measurements);
     }
 
-    // Retrieve measurements for one day
-    // startOfDay and endOfDay must be in milliseconds
     public void getMeasurementsByDay(
             long startOfDay,
             long endOfDay,
@@ -79,39 +72,43 @@ public class MeasurementLocalRepository {
                     measurementDao.getMeasurementsByDay(
                             startOfDay, endOfDay);
 
-            mainHandler.post(() ->
-                    callback.onResult(result));
+            mainHandler.post(() -> callback.onResult(result));
         });
     }
 
-    // Retrieve measurements from the last 7 days
-    public void getLastSevenDays(
-            MeasurementCallback callback) {
+    public void getLastSevenDays(MeasurementCallback callback) {
 
         executor.execute(() -> {
 
-            long sevenDaysAgo =
-                    System.currentTimeMillis()
-                            - 7L * 24 * 60 * 60 * 1000;
+            long sevenDaysAgo = System.currentTimeMillis()
+                    - 7L * 24 * 60 * 60 * 1000;
 
             List<MeasurementEntity> result =
                     measurementDao.getLastSevenDays(sevenDaysAgo);
 
-            mainHandler.post(() ->
-                    callback.onResult(result));
+            mainHandler.post(() -> callback.onResult(result));
         });
     }
 
-    // Delete measurements older than 30 days
     public void deleteOlderThan30Days() {
 
         executor.execute(() -> {
 
-            long thirtyDaysAgo =
-                    System.currentTimeMillis()
-                            - 30L * 24 * 60 * 60 * 1000;
+            long thirtyDaysAgo = System.currentTimeMillis()
+                    - 30L * 24 * 60 * 60 * 1000;
 
             measurementDao.deleteOlderThan(thirtyDaysAgo);
+        });
+    }
+
+    public void getAllMeasurements(MeasurementCallback callback) {
+
+        executor.execute(() -> {
+
+            List<MeasurementEntity> result =
+                    measurementDao.getAllMeasurements();
+
+            mainHandler.post(() -> callback.onResult(result));
         });
     }
 }

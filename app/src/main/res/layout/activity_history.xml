@@ -75,7 +75,7 @@
             android:layout_marginStart="6dp"
             android:layout_marginTop="24dp"
             android:layout_marginEnd="6dp"
-            android:text="Courbe journalière d'irradiance (6h à 20h)"
+            android:text="Courbe journalière d'irradiance (00h à 24h)"
             android:textAppearance="?attr/textAppearanceLabelLarge" />
 
         <com.google.android.material.button.MaterialButton
@@ -86,6 +86,14 @@
             android:layout_margin="6dp"
             android:contentDescription="Choisir la date"
             android:text="Date" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnExportCsv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="6dp"
+            android:text="Exporter CSV"
+            app:icon="@android:drawable/ic_menu_save"
+            app:iconGravity="textStart" />
 
         <com.github.mikephil.charting.charts.LineChart
             android:id="@+id/chartDaily"

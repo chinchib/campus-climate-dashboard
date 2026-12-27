@@ -1,47 +1,58 @@
+
 package com.example.campusclimate.ui;
 
+import android.app.Application;
+import android.os.Handler;
+import android.os.Looper;
+
+import androidx.annotation.NonNull;
+import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.Observer;
-import androidx.lifecycle.Transformations;
-import androidx.lifecycle.ViewModel;
 
-import com.example.campusclimate.data.FakeRepository;
+import com.example.campusclimate.data.local.MeasurementEntity;
+import com.example.campusclimate.data.local.MeasurementLocalRepository;
 import com.example.campusclimate.model.WeatherReading;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
-public class HistoryViewModel extends ViewModel {
-    private static final long WINDOW_S = 3600; // 1 hour
+public class HistoryViewModel extends AndroidViewModel {
 
-    private final FakeRepository repository = new FakeRepository();
-    private final List<WeatherReading> buffer = new ArrayList<>();
-    private final MutableLiveData<List<WeatherReading>> window = new MutableLiveData<>();
+    private static final long WINDOW_MS = 60L * 60L * 1000L;
 
-    // --- daily curve ---
-    private final MutableLiveData<LocalDate> selectedDate = new MutableLiveData<>(LocalDate.now());
-    private final LiveData<List<WeatherReading>> day =
-            Transformations.map(selectedDate, this::fakeDay);
+    private final MeasurementLocalRepository repository;
 
-    private final Observer<WeatherReading> observer = r -> {
-        if (r == null) return;
-        buffer.add(r);
-        // drop everything older than 1 hour
-        while (!buffer.isEmpty() && buffer.get(0).getTs() < r.getTs() - WINDOW_S) {
-            buffer.remove(0);
+    private final MutableLiveData<List<WeatherReading>> window =
+            new MutableLiveData<>(new ArrayList<>());
+
+    private final MutableLiveData<LocalDate> selectedDate =
+            new MutableLiveData<>(LocalDate.now());
+
+    private final MutableLiveData<List<WeatherReading>> day =
+            new MutableLiveData<>(new ArrayList<>());
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+
+    private final Runnable refreshTask = new Runnable() {
+        @Override
+        public void run() {
+            loadWindow();
+            handler.postDelayed(this, 5000);
         }
-        window.setValue(new ArrayList<>(buffer));
     };
 
-    public HistoryViewModel() {
-        seedFakeHistory();
-        window.setValue(new ArrayList<>(buffer));
-        repository.getLatest().observeForever(observer);
-        repository.start();
+    public HistoryViewModel(@NonNull Application application) {
+        super(application);
+
+        repository = new MeasurementLocalRepository(application);
+
+        loadWindow();
+        loadDay(selectedDate.getValue());
+
+        handler.postDelayed(refreshTask, 5000);
     }
 
     public LiveData<List<WeatherReading>> getWindow() {
@@ -58,48 +69,74 @@ public class HistoryViewModel extends ViewModel {
 
     public void selectDate(LocalDate date) {
         selectedDate.setValue(date);
+        loadDay(date);
     }
 
-    /** TEMPORARY: one fake point per minute for the past hour, so the chart isn't empty. */
-    private void seedFakeHistory() {
-        long now = System.currentTimeMillis() / 1000;
-        Random random = new Random();
-        for (int i = 59; i >= 1; i--) {
-            buffer.add(new WeatherReading(
-                    now - i * 60L,
-                    22 + 3 * Math.sin(i / 10.0) + random.nextGaussian() * 0.3,
-                    60,
-                    Math.max(0, 600 + 300 * Math.sin(i / 15.0) + random.nextGaussian() * 15),
-                    5, 270, 1015));
-        }
+    // Load measurements from the last hour
+    private void loadWindow() {
+        LocalDate today = LocalDate.now();
+        ZoneId zone = ZoneId.systemDefault();
+
+        long start = today.atStartOfDay(zone)
+                .toInstant().toEpochMilli();
+
+        long end = today.plusDays(1).atStartOfDay(zone)
+                .toInstant().toEpochMilli();
+
+        repository.getMeasurementsByDay(start, end, entities -> {
+            long now = System.currentTimeMillis();
+            List<WeatherReading> result = new ArrayList<>();
+
+            for (MeasurementEntity entity : entities) {
+                if (entity.timestamp >= now - WINDOW_MS
+                        && entity.timestamp <= now) {
+                    result.add(toWeatherReading(entity));
+                }
+            }
+
+            window.setValue(result);
+        });
     }
 
-    /**
-     * TEMPORARY: fake irradiance for one day, 1 point every 10 min between 6h and 20h.
-     * To replace later with the Room query for that day (Person 2).
-     */
-    private List<WeatherReading> fakeDay(LocalDate date) {
-        List<WeatherReading> list = new ArrayList<>();
-        long startS = date.atStartOfDay(ZoneId.systemDefault()).toEpochSecond();
-        long nowS = System.currentTimeMillis() / 1000;
-        Random random = new Random(date.toEpochDay());
-        double dayFactor = 0.55 + random.nextDouble() * 0.45; // sunny vs cloudy day
-        double cloud = 1.0;
-        for (int minute = 6 * 60; minute <= 20 * 60; minute += 10) {
-            long ts = startS + minute * 60L;
-            if (ts > nowS) break; // no data in the future (today is partial)
-            double hour = minute / 60.0;
-            double clear = 1000 * Math.sin(Math.PI * (hour - 6) / 14.0);
-            cloud = Math.max(0.3, Math.min(1.0, cloud + random.nextGaussian() * 0.08));
-            double irr = Math.max(0, clear * dayFactor * cloud + random.nextGaussian() * 8);
-            list.add(new WeatherReading(ts, 20, 60, irr, 5, 270, 1015));
-        }
-        return list;
+    // Load measurements for the selected date
+    private void loadDay(LocalDate date) {
+        if (date == null) return;
+
+        ZoneId zone = ZoneId.systemDefault();
+
+        long start = date.atStartOfDay(zone)
+                .toInstant().toEpochMilli();
+
+        long end = date.plusDays(1).atStartOfDay(zone)
+                .toInstant().toEpochMilli();
+
+        repository.getMeasurementsByDay(start, end, entities -> {
+            List<WeatherReading> result = new ArrayList<>();
+
+            for (MeasurementEntity entity : entities) {
+                result.add(toWeatherReading(entity));
+            }
+
+            day.setValue(result);
+        });
+    }
+
+    // Convert Room entity to the existing WeatherReading model
+    private WeatherReading toWeatherReading(MeasurementEntity entity) {
+        return new WeatherReading(
+                entity.timestamp / 1000L,
+                entity.temperature,
+                entity.humidity,
+                entity.irradiance,
+                entity.windSpeed,
+                entity.windDir,
+                entity.pressure
+        );
     }
 
     @Override
     protected void onCleared() {
-        repository.getLatest().removeObserver(observer);
-        repository.stop();
+        handler.removeCallbacks(refreshTask);
+        super.onCleared();
     }
 }
